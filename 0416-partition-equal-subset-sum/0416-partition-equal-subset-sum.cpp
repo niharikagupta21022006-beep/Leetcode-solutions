@@ -1,36 +1,32 @@
 class Solution {
 public:
-    int helper(vector<int>& nums, int target, int index,
-               vector<vector<int>>& memo) {
-
-        int result = 0;
+    bool solve(vector<int>& nums, int index, int target,
+               vector<vector<int>>& dp) {
         if (target == 0) {
-            return 1;
+            return true;
         }
 
         if (index == nums.size()) {
-            return 0;
+            return false;
         }
 
-        if (memo[index][target] != -1) {
-            return memo[index][target];
+        if (dp[index][target] != -1) {
+            return dp[index][target];
         }
+
+        bool pick = false;
         if (nums[index] <= target) {
-            result = helper(nums, target - nums[index], index + 1, memo) ||
-                     helper(nums, target, index + 1, memo);
+            pick = solve(nums, index + 1, target - nums[index], dp);
         }
 
-        else if (nums[index] > target) {
-            result = helper(nums, target, index + 1, memo);
-        }
+        bool notpick = solve(nums, index + 1, target, dp);
 
-        memo[index][target] = result;
-        return result;
+        dp[index][target] = pick || notpick;
+        return dp[index][target];
     }
 
     bool canPartition(vector<int>& nums) {
         int sum = 0;
-
         for (int i = 0; i < nums.size(); i++) {
             sum = sum + nums[i];
         }
@@ -40,12 +36,7 @@ public:
         }
 
         int target = sum / 2;
-        vector<vector<int>> memo(nums.size(), vector<int>(target + 1, -1));
-
-        if (helper(nums, target, 0, memo)) {
-            return true;
-        }
-
-        return false;
+        vector<vector<int>> dp(nums.size(), vector<int>(target + 1, -1));
+        return solve(nums, 0, target, dp);
     }
 };
